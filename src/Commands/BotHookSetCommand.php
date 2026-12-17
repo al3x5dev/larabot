@@ -3,6 +3,7 @@
 namespace Mk4U\LaraBot\Commands;
 
 use Illuminate\Console\Command;
+use Mk4U\TGram\Config;
 
 class BotHookSetCommand extends Command
 {
@@ -30,7 +31,7 @@ class BotHookSetCommand extends Command
 
         try {
             $bot = app('tgram');
-            $result = $bot->setWebhook($url, drop_pending_updates: true, secret_token: config('bot.secret'));
+            $result = $bot->setWebhook($url, drop_pending_updates: true, secret_token: Config::secretToken());
 
             if ($result !== true) {
                 $this->error('Failed to set webhook.');

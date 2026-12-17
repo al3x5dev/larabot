@@ -10,7 +10,7 @@
     "type": "library",
     "require": {
         "php": ">=8.5",
-        "mk4u/tgram": "^0.1",
+        "mk4u/tgram": "^1.0",
         "al3x5/laravel-psr16-cache": "^1.0",
         "illuminate/console": "^13.0",
         "illuminate/support": "^13.0"

@@ -29,6 +29,9 @@ class BotPollCommand extends Command
         $bot = app('tgram');
         $offset = 0;
 
+        // Telegram no entrega updates por webhook y polling a la vez (409): elimina el webhook activo
+        $this->deleteWebhook($bot);
+
         $this->info(sprintf(
             'Polling started (interval: %ds). Press Ctrl+C to stop.',
             $interval
@@ -38,6 +41,11 @@ class BotPollCommand extends Command
             try {
                 $updates = $bot->getUpdates($offset, timeout: $interval);
             } catch (\Throwable $th) {
+                // 409 = el webhook sigue vivo: reintenta borrarlo con red restablecida
+                if (str_contains($th->getMessage(), '409') || stripos($th->getMessage(), 'conflict') !== false) {
+                    $this->deleteWebhook($bot);
+                }
+
                 $wait = ($th instanceof BotException && $th->retryAfter > 0)
                     ? $th->retryAfter
                     : max(1, $interval);
@@ -85,6 +93,18 @@ class BotPollCommand extends Command
         $this->info('Polling stopped.');
 
         return 0;
+    }
+
+    /**
+     * Intenta borrar el webhook sin dejar que un fallo de red detenga el polling
+     */
+    private function deleteWebhook(Bot $bot): void
+    {
+        try {
+            $bot->deleteWebhook(drop_pending_updates: true);
+        } catch (\Throwable $e) {
+            $this->error('WARNING: webhook could not be deleted: ' . $e->getMessage() . ' — polling will continue');
+        }
     }
 
     private function handleSignals(): void
