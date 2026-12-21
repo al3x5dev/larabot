@@ -1,119 +1,128 @@
-# Larabot — AGENTS.md
+# Larabot AI Agents Guide
 
-**Larabot** es un wrapper de Laravel para el SDK TGram, facilitando la creación de bots de Telegram en aplicaciones Laravel. Proporciona un Service Provider, comandos Artisan y configuración lista para usar encima de `mk4u/tgram`.
+**Larabot** is a Laravel wrapper for the TGram Telegram Bot API SDK (mk4u/tgram). This guide explains how to use AI agent skills with Larabot and where to find documentation.
 
-## Propósito
+## What is Larabot?
 
-| Característica | Descripción |
-|----------------|-------------|
-| **Laravel integration** | Service Provider que inicializa el bot, publica configuración y registra comandos Artisan |
-| **tgram compatibility** | Usa `mk4u/tgram` como motor subyacente para todas las API calls de Telegram |
-| **Artisan commands** | 12 comandos `php artisan tgram:*` para scaffolding, setup y gestión |
-| **AI skills** | Lee `AGENTS.md` y `docs/ai-skill-guide.md` para patrones de agentes IA |
-| **Configuration** | `config/bot.php` leído vía `Env::get()`, secrets en `.env`, nuca en config files |
+Larabot is a Laravel service provider that simplifies Telegram bot development by providing:
+- A singleton Bot instance configured from `.env`
+- 12 Artisan commands (`php artisan tgram:*`) for scaffolding and management
+- Configuration publishing (`config/bot.php` from `config/bot.php`)
+- Integration with `mk4u/tgram` (requires `^1.1` or higher)
 
-## Integración con TGram
+## AI Skills for Code Agents
 
-Larabot es un wrapper que usa tgram bajo el capó. La versión actual requiere **`mk4u/tgram: ^1.1`** o superior.
+Larabot itself does **not** generate AI skills via `php artisan tgram:skills`. Instead, use the TGram binary from the project root:
 
-### Flujo de trabajo típico
+### Generating AI Skills
 
-1. **Instalar tgram skills para agentes IA**
+Run from the **TGram repository root** (not inside Laravel):
 
-   ```bash
-   # Desde la raíz del proyecto tgram (no Laravel)
-   php vendor/bin/tgram skill
-   ```
+```bash
+php vendor/bin/tgram skill
+```
 
-   Esto genera:
-   - `.claude/skills/tgram/SKILL.md` — Patrones SDK para Claude Code
-   - `.claude/skills/tgram-cli/SKILL.md` — Flujo CLI: `install`, `register`, `hook:*`, `poll`
-   - Actualiza `AGENTS.md` con marcadores `<!-- tgram:skills:start/end -->`
+This generates the following files:
 
-2. **Entender el código Larabot**
+| File | Description |
+|------|-------------|
+| `.claude/skills/tgram/SKILL.md` | SDK patterns: entities, commands, callbacks, keyboards, conversations, middleware |
+| `.claude/skills/tgram-cli/SKILL.md` | CLI workflow: `install`, `register`, `hook:*`, `poll` |
+| `.codex/skills/` | Same content for Codex and similar agents |
 
-   - `src/BotServiceProvider.php` — Singleton Bot, configuración, comandos Artisan
-   - `config/bot.php` — `token`, `secret`, `admins`, `debug`, `abs_path` desde `.env`
-   - `Commands/` — 12 comandos Artisan: `BotCommand`, `BotRegisterCommand`, `BotPollCommand`, etc.
-   - `docs/` — Documentación de features (install, cli, methods, commands, callbacks, handler, conversation, keyboard, format, logger, middlewares, rich-message-examples)
+### Updating AGENTS.md
 
-3. **Puntos de entrada**
+The `tgram skill` command also injects a `## TGram AI skills` section into `AGENTS.md` (if markers `<!-- tgram:skills:start/end -->` exist).
 
-   - `boot()` — Publica config, registra comandos Artisan, singleton Bot
-   - `register()` — Fusiona config, crea singleton Bot con cache PSR-16
-   - `php artisan tgram:install` — Interactive setup (prompts for token, secret, admins, debug)
+### In a Laravel project using Larabot:
 
-### Commands Artisan disponibles
+1. Ensure `mk4u/tgram: ^1.1` is in your `composer.json`
+2. Run: `php vendor/bin/tgram skill` from the **project root** (where composer.json is)
+3. The skills files will appear in `.claude/skills/` and `.codex/skills/`
+4. Read `AGENTS.md` at the project root for repository-specific rules
 
-| Comando | Descripción |
+## Larabot Commands
+
+Larabot provides these Artisan commands (when used in a Laravel application):
+
+| Command | Description |
 |---------|-------------|
 | `php artisan tgram:install` | Interactive setup: token, secret, admins, debug |
-| `php artisan tgram:register` | Rebuild `storage/commands.json` y `callbacks.json` |
-| `php artisan tgram:hook:set [url]` | Set webhook con secret token |
+| `php artisan tgram:register` | Rebuild `storage/commands.json` and `callbacks.json` |
+| `php artisan tgram:hook:set [url]` | Set webhook with secret token |
 | `php artisan tgram:hook:delete` | Remove webhook |
 | `php artisan tgram:hook:info` | Show webhook status |
-| `php artisan tgram:hook:about` | Show bot info (getMe) |
-| `php artisan tgram:command` | Scaffold un command class |
-| `php artisan tgram:callback` | Scaffold un callback class |
-| `php artisan tgram:conversation` | Scaffold un conversation class |
-| `php artisan tgram:handler` | Scaffold un handler class |
-| `php artisan tgram:middleware` | Scaffold un middleware class |
-| `php artisan tgram:poll [seconds]` | Long polling developer mode |
+| `php artisan tgram:hook:about` | Show bot info (`getMe`) |
+| `php artisan tgram:command` | Scaffold a command class in `src/Commands/` |
+| `php artisan tgram:callback` | Scaffold a callback class in `src/Callbacks/` |
+| `php artisan tgram:conversation` | Scaffold a conversation class in `src/Conversations/` |
+| `php artisan tgram:handler` | Scaffold a handler class in `src/Handlers/` |
+| `php artisan tgram:middleware` | Scaffold a middleware class in `src/Middlewares/` |
+| `php artisan tgram:poll [seconds]` | Long polling in developer mode |
 
-### Flujo de actualización después de agregar un comando
-
-1. Crear la clase en `src/Commands/` (o usar `php artisan tgram:command`)
-2. Ejecutar: `php artisan tgram:register`
-3. Los keys en `storage/commands.json` incluyen `/` (ej. `/start`)
-4. Los middleware usan el nombre **sin** barra (ej. `start`)
-
-## Estructura de archivos importantes
+## Folder Structure
 
 ```
-/larabot/
-├── config/              # config/bot.php - configuración leyendo .env
-├── src/                 # Source logic
-│   ├── BotServiceProvider.php  # Bootstrap, singleton, commands
-│   └── Commands/            # 12 comandos Artisan
-├── bot/                 # Generated runtime classes (gitignored)
-├── storage/             # Generated files (gitignored)
-│   ├── commands.json    # Map of command classes
+/laravel-app/          # Laravel application root
+├── artisan            # Laravel artisan file
+├── vendor/            # Dependencies (including tgram and larabot)
+├── composer.json      # Requires mk4u/tgram ^1.1
+├── config/bot.php     # Bot config (token, secret, admins, debug, abs_path)
+├── src/               # Larabot source (Service Provider, Commands)
+│   ├── BotServiceProvider.php
+│   ├── Commands/      # 12 Artisan command classes
+│   ├── Handlers/      # Handler classes
+│   ├── Commands/      # Command classes
+│   ├── Conversations/ # Conversation classes
+│   ├── Middlewares/   # Middleware classes
+│   └── ...
+├── bot/               # Generated runtime classes (gitignored)
+├── storage/           # Generated files (gitignored)
+│   ├── commands.json  # Map of command classes
 │   └── callbacks.json # Map of callback classes
-├── .env                 # BOT_TOKEN, BOT_SECRET, BOT_MANAGERS, BOT_DEBUG
-├── AGENTS.md            # ← Este archivo: reglas para agentes IA
-├── composer.json        # Requires mk4u/tgram ^1.1+
-└── composer.lock        # Locked dependencies
+├── .env               # BOT_TOKEN, BOT_SECRET, BOT_MANAGERS, BOT_DEBUG
+├── AGENTS.md          # AI agent rules (update via tgram skill)
+├── README.md          # Package overview
+└── ...
 ```
 
-## Flujo de skills para agentes IA
+## How to Generate Skills IA Files
 
-1. **Ejecutar** `php vendor/bin/tgram skill` en el directorio raíz (fuera de Laravel)
-2. **Archivos generados**:
-   - `.claude/skills/tgram/SKILL.md` — Patrones: entidades, commands, callbacks, teclados, conversaciones, middlewares
-   - `.claude/skills/tgram-cli/SKILL.md` — CLI workflow: install, register, hook:*, poll
-   - `.codex/skills/` — Mismo contenido para Codex y agentes similares
-3. **Actualizar AGENTS.md** — El command también inyecta una sección `## TGram AI skills` en `AGENTS.md` si existen los marcadores `<!-- tgram:skills:start/end -->`
+**Step 1:** From the **TGram repository root**:
 
-## Lectura recomendada para agentes
+```bash
+php vendor/bin/tgram skill
+```
 
-- `AGENTS.md` — Reglas arquitectónicas y flujo Larabot
-- `docs/ai-skill-guide.md` — Documentación completa 15 secciones estilo leafphp.dev
-- `composer.json` — Dependencias: `mk4u/tgram ^1.1`, `illuminate/support ^13.0`
-- `config/bot.php` — Cómo se leen los secrets de `.env`
-- `src/BotServiceProvider.php` — Cómo se inicializa el Bot
+This creates:
+- `.claude/skills/tgram/SKILL.md`
+- `.claude/skills/tgram-cli/SKILL.md`
+- `.codex/skills/` (same content)
+- Updates `AGENTS.md` if markers exist
 
-## Gotchas (recuerda)
+**Step 2:** In your Laravel project:
 
-- `storage/commands.json` keys include `/`; middleware command keys do **not**
+1. Read the generated `.claude/skills/tgram/SKILL.md` to understand SDK patterns
+2. Use the patterns when writing or reviewing bot code
+3. The skills help agents (Claude, Codex) understand how to work with TGram
+
+## Gotchas
+
+- `storage/commands.json` keys include `/` (e.g., `/start`); middleware command keys do **not**
 - Secrets live in `.env`; real environment variables override `.env`
-- `Config` es singleton inicializado una vez con `token` + `abs_path`
-- Nunca edites `vendor/` ni `composer.lock` directamente
-- Ejecuta `php artisan tgram:register` después de crear o renombrar commands/callbacks
-- Para skills IA: `php vendor/bin/tgram skill` (no `composer skill` ni `artisan tgram:skill`)
+- `Config` is a singleton initialized once with `token` + `abs_path`
+- Always run `php artisan tgram:register` after creating or renaming commands/callbacks
+- For skills IA: run `php vendor/bin/tgram skill` (do **not** use `artisan tgram:skill`)
+- Any update type that is not a command or callback will be processed by the Handler system
 
-## Más información
+## Further Reading
 
-- **Repositorio TGram**: https://github.com/al3x5dev/tgram
-- **Docs TGram**: https://github.com/al3x5dev/tgram/docs
-- **API Telegram**: https://core.telegram.org/bots/api
-- **Laravel**: https://laravel.com/docs
+- **TGram Repository**: https://github.com/al3x5dev/tgram
+- **TGram AI Skills**: `.claude/skills/tgram/SKILL.md`
+- **Larabot Docs**: Read `docs/` folder in the TGram repository
+- **Laravel Framework**: https://laravel.com/docs
+- **Telegram Bot API**: https://core.telegram.org/bots/api
+
+## Version
+
+Larabot requires `mk4u/tgram: ^1.1` or higher. The current tgram version provides full AI agent support including skills generation, architectural rules, and comprehensive documentation.
