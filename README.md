@@ -34,6 +34,7 @@ This command will:
 - Create bot directory structure (commands, callbacks, middlewares)
 - Create default command classes (Start, Help)
 - Generate middleware configuration
+- Install TGram AI skills for coding agents (`.claude/skills/`, `.codex/skills/` and `AGENTS.md`)
 
 ### 2. Configure your Bot
 

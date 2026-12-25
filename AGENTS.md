@@ -12,14 +12,14 @@ Larabot is a Laravel service provider that simplifies Telegram bot development b
 
 ## AI Skills for Code Agents
 
-Larabot itself does **not** generate AI skills via `php artisan tgram:skills`. Instead, use the TGram binary from the project root:
+Larabot does **not** provide a `php artisan tgram:skills` command. On first setup, `php artisan tgram` installs the TGram AI skills automatically; you can refresh them anytime with the TGram binary from the project root:
 
 ### Generating AI Skills
 
-Run from the **TGram repository root** (not inside Laravel):
+Run from the **Laravel project root** (where `composer.json` is):
 
 ```bash
-php vendor/bin/tgram skill
+php vendor/bin/tgram skills
 ```
 
 This generates the following files:
@@ -32,12 +32,12 @@ This generates the following files:
 
 ### Updating AGENTS.md
 
-The `tgram skill` command also injects a `## TGram AI skills` section into `AGENTS.md` (if markers `<!-- tgram:skills:start/end -->` exist).
+The `tgram skills` command also injects a `## TGram AI skills` section into `AGENTS.md` (between `<!-- tgram:skills:start/end -->` markers, or appends it if they do not exist).
 
 ### In a Laravel project using Larabot:
 
 1. Ensure `mk4u/tgram: ^1.1` is in your `composer.json`
-2. Run: `php vendor/bin/tgram skill` from the **project root** (where composer.json is)
+2. Run `php artisan tgram` (first setup installs the skills automatically), or refresh them anytime with `php vendor/bin/tgram skills` from the **project root**
 3. The skills files will appear in `.claude/skills/` and `.codex/skills/`
 4. Read `AGENTS.md` at the project root for repository-specific rules
 
@@ -81,24 +81,24 @@ Larabot provides these Artisan commands (when used in a Laravel application):
 │   ├── commands.json  # Map of command classes
 │   └── callbacks.json # Map of callback classes
 ├── .env               # BOT_TOKEN, BOT_SECRET, BOT_MANAGERS, BOT_DEBUG
-├── AGENTS.md          # AI agent rules (update via tgram skill)
+├── AGENTS.md          # AI agent rules (update via tgram skills)
 ├── README.md          # Package overview
 └── ...
 ```
 
 ## How to Generate Skills IA Files
 
-**Step 1:** From the **TGram repository root**:
+**Step 1:** On first setup with `php artisan tgram` they are installed automatically. To refresh them, run from the **Laravel project root**:
 
 ```bash
-php vendor/bin/tgram skill
+php vendor/bin/tgram skills
 ```
 
 This creates:
 - `.claude/skills/tgram/SKILL.md`
 - `.claude/skills/tgram-cli/SKILL.md`
 - `.codex/skills/` (same content)
-- Updates `AGENTS.md` if markers exist
+- Adds/updates the `## TGram AI skills` section in `AGENTS.md`
 
 **Step 2:** In your Laravel project:
 
@@ -112,7 +112,7 @@ This creates:
 - Secrets live in `.env`; real environment variables override `.env`
 - `Config` is a singleton initialized once with `token` + `abs_path`
 - Always run `php artisan tgram:register` after creating or renaming commands/callbacks
-- For skills IA: run `php vendor/bin/tgram skill` (do **not** use `artisan tgram:skill`)
+- For skills IA: `php artisan tgram` installs them on first setup; refresh with `php vendor/bin/tgram skills` (there is no `artisan tgram:skill` command)
 - Any update type that is not a command or callback will be processed by the Handler system
 
 ## Further Reading
