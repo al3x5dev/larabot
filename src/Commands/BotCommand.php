@@ -4,7 +4,10 @@ namespace Mk4U\LaraBot\Commands;
 
 use Mk4U\TGram\Bot;
 use Mk4U\TGram\Commands\InstallCommand;
+use Mk4U\TGram\Commands\SkillsCommand;
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\ConsoleOutput;
 
 /**
  * Proxy de comandos 
@@ -86,6 +89,11 @@ class BotCommand extends Command
         $tgramInstall->loggerMiddleware();
         $tgramInstall->makeCommandClasses();
         $tgramInstall->updateComposerAutoload();
+        try {
+            (new SkillsCommand())->run(new ArrayInput([]), new ConsoleOutput());
+        } catch (\Throwable $e) {
+            $this->warn('Could not install TGram skills: ' . $e->getMessage());
+        }
 
         $this->info('TGram Laravel dependencies installed!');
         $this->line('');

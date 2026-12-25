@@ -2,14 +2,27 @@
 
 namespace Mk4U\LaraBot;
 
+use Mk4U\LaraBot\Commands\BotCommand;
+use Mk4U\LaraBot\Commands\BotHookAboutCommand;
+use Mk4U\LaraBot\Commands\BotHookDeleteCommand;
+use Mk4U\LaraBot\Commands\BotHookInfoCommand;
+use Mk4U\LaraBot\Commands\BotHookSetCommand;
+use Mk4U\LaraBot\Commands\BotRegisterCommand;
+use Mk4U\LaraBot\Commands\BotTelegramCallbacksCommand;
+use Mk4U\LaraBot\Commands\BotTelegramCommandsCommand;
+use Mk4U\LaraBot\Commands\BotTelegramConversationsCommand;
+use Mk4U\LaraBot\Commands\BotTelegramHandlerCommand;
+use Mk4U\LaraBot\Commands\BotTelegramMiddlewareCommand;
+use Mk4U\LaraBot\Commands\BotPollCommand;
+use Al3x5\LaravelPsr16Cache;
+use Mk4U\TGram\Bot;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Console\Command;
 
 class BotServiceProvider extends ServiceProvider
 {
     public function boot()
     {
-        // Publicar configuraci��n
+        // Publicar configuración
         $this->publishes([
             __DIR__ . '/../config/bot.php' => config_path('bot.php'),
         ], 'bot-config');
@@ -33,7 +46,7 @@ class BotServiceProvider extends ServiceProvider
 
     public function register()
     {
-        // Fusionar configuraci��n
+        // Fusionar configuración
         $this->mergeConfigFrom(__DIR__ . '/../config/bot.php', 'bot');
 
         $this->app->singleton(Bot::class, function ($app) {
